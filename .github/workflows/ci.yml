@@ -23,5 +23,5 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Typecheck and build
+      - name: Typecheck, build and enforce bundle budgets
         run: npm run build
