@@ -1,169 +1,74 @@
 import "./style.css";
 
-type Destination = {
-  label: string;
-  description: string;
-  keywords: string[];
-};
+type Kind = "galaxy" | "system" | "planet" | "moon" | "star" | "nebula" | "black-hole";
+type AtlasObject = {id:string;name:string;subtitle:string;kind:Kind;scene:"galaxy"|"system"|"earth"|"deep";description:string;distance:string;size:string;facts:string[];aliases:string[];color:string};
+type Quality = "auto"|"low"|"balanced"|"high";
 
-const destinations: Record<string, Destination> = {
-  earth: { label: "Terra", description: "Nosso planeta, localizado no Sistema Solar.", keywords: ["terra", "earth", "planeta azul"] },
-  lua: { label: "Lua", description: "O satélite natural da Terra.", keywords: ["lua", "moon"] },
-  sol: { label: "Sol", description: "A estrela no centro do Sistema Solar.", keywords: ["sol", "sun", "estrela"] },
-  andromeda: { label: "Galáxia de Andrômeda", description: "Uma galáxia espiral do Grupo Local.", keywords: ["andromeda", "andrômeda", "m31"] },
-  "via lactea": { label: "Via Láctea", description: "A galáxia que abriga o Sistema Solar.", keywords: ["via lactea", "via láctea", "milky way", "galáxia"] }
-};
+const catalog:AtlasObject[]=[
+{id:"milky-way",name:"Via Láctea",subtitle:"GALÁXIA ESPIRAL BARRADA",kind:"galaxy",scene:"galaxy",description:"A galáxia que abriga o Sol e bilhões de outras estrelas. Sua estrutura inclui uma região central, barra, braços espirais e um halo.",distance:"Nossa localização",size:"≈ 100.000 anos-luz de diâmetro",facts:["Tipo: espiral barrada (SB)","O Sistema Solar está no braço de Órion","O centro galáctico contém Sagittarius A*, um buraco negro supermassivo"],aliases:["milky way","via lactea","via láctea","galaxia","galáxia"],color:"#8bc9ff"},
+{id:"solar-system",name:"Sistema Solar",subtitle:"NOSSA VIZINHANÇA CÓSMICA",kind:"system",scene:"system",description:"Sistema planetário formado pelo Sol, oito planetas, planetas anões, luas, asteroides, cometas e pequenos corpos.",distance:"8 minutos-luz do Sol à Terra",size:"Região planetária + regiões externas",facts:["Formado há aproximadamente 4,6 bilhões de anos","O Sol concentra mais de 99% da massa do sistema","As distâncias entre os planetas não estão em escala nesta visualização"],aliases:["sistema solar","solar system","planetas"],color:"#ffd27c"},
+{id:"earth",name:"Terra",subtitle:"PLANETA · SISTEMA SOLAR",kind:"planet",scene:"earth",description:"O terceiro planeta a partir do Sol é o único mundo conhecido que abriga vida. Sua superfície combina oceanos, continentes, atmosfera e uma dinâmica geológica ativa.",distance:"1 UA do Sol",size:"12.742 km de diâmetro médio",facts:["Idade aproximada: 4,54 bilhões de anos","71% da superfície é coberta por água","Possui um satélite natural: a Lua"],aliases:["terra","earth","planeta azul","mundo"],color:"#55b9e9"},
+{id:"andromeda",name:"Galáxia de Andrômeda",subtitle:"GALÁXIA · M31",kind:"galaxy",scene:"deep",description:"A grande galáxia espiral mais próxima da Via Láctea. É um dos principais membros do Grupo Local de galáxias.",distance:"≈ 2,5 milhões de anos-luz",size:"≈ 220.000 anos-luz de diâmetro",facts:["Também conhecida como M31 e NGC 224","Possui centenas de bilhões de estrelas","Sua estrutura e distância são estudadas por observações astronômicas"],aliases:["andromeda","andrômeda","m31","ngc 224"],color:"#c3a7ff"},
+{id:"sun",name:"Sol",subtitle:"ESTRELA · TIPO G",kind:"star",scene:"system",description:"Estrela central do Sistema Solar. Sua energia é produzida pela fusão nuclear de hidrogênio em hélio no núcleo.",distance:"Centro do Sistema Solar",size:"≈ 1,39 milhão de km de diâmetro",facts:["Classe espectral: G2V","Idade aproximada: 4,6 bilhões de anos","A luz leva cerca de 8 min e 20 s para chegar à Terra"],aliases:["sol","sun","estrela solar"],color:"#ffbd66"},
+{id:"moon",name:"Lua",subtitle:"SATÉLITE NATURAL DA TERRA",kind:"moon",scene:"earth",description:"O único satélite natural permanente da Terra. Sua gravidade participa das marés e ajuda a estabilizar a inclinação do eixo terrestre.",distance:"≈ 384.400 km da Terra",size:"3.475 km de diâmetro",facts:["Possui rotação sincronizada com sua órbita","As fases dependem da geometria Sol–Terra–Lua","A superfície preserva crateras de impactos antigos"],aliases:["lua","moon","satélite natural"],color:"#c5cbd4"},
+{id:"sagittarius-a",name:"Sagittarius A*",subtitle:"BURACO NEGRO SUPERMASSIVO",kind:"black-hole",scene:"deep",description:"Fonte compacta de rádio no centro da Via Láctea, associada a um buraco negro supermassivo. A imagem divulgada pelo Event Horizon Telescope mostra a emissão ao redor da sombra, não o interior do buraco negro.",distance:"≈ 26.000 anos-luz da Terra",size:"≈ 4 milhões de massas solares",facts:["Localizado na direção da constelação de Sagitário","Sua massa foi estimada pelo movimento de estrelas próximas","A região central é estudada em rádio, infravermelho e raios X"],aliases:["sagittarius a","sagittarius a*","buraco negro","black hole"],color:"#e8aaff"},
+{id:"orion-nebula",name:"Nebulosa de Órion",subtitle:"REGIÃO DE FORMAÇÃO ESTELAR",kind:"nebula",scene:"deep",description:"Uma região de formação de estrelas relativamente próxima, onde gás e poeira interestelares são iluminados por estrelas jovens e massivas.",distance:"≈ 1.344 anos-luz",size:"Dezenas de anos-luz",facts:["Também catalogada como M42","Pode ser observada a olho nu em boas condições","Abriga estrelas jovens e discos protoplanetários"],aliases:["orion","órion","nebulosa de orion","m42"],color:"#8cafff"}
+];
 
-const canvas = document.querySelector<HTMLCanvasElement>("#starfield");
-const context = canvas?.getContext("2d", { alpha: false });
-const zoomLabel = document.querySelector<HTMLElement>("#zoom-value");
-const statusLabel = document.querySelector<HTMLElement>("#scene-status");
-const searchInput = document.querySelector<HTMLInputElement>("#object-search");
-const searchResult = document.querySelector<HTMLElement>("#search-result");
-const toast = document.querySelector<HTMLElement>("#toast");
+const get=<T extends HTMLElement>(selector:string):T=>{const e=document.querySelector<T>(selector);if(!e)throw new Error("AtlasSpace: elemento "+selector+" não encontrado.");return e;};
+const canvas=get<HTMLCanvasElement>("#universe-canvas");
+const context=canvas.getContext("2d",{alpha:false});
+if(!context)throw new Error("AtlasSpace: Canvas 2D indisponível.");
+const ctx=context;
+const sceneTitle=get("#scene-title"),sceneDescription=get("#scene-description"),sceneEyebrow=get("#scene-eyebrow");
+const zoomReadout=get("#zoom-readout"),objectName=get("#object-name"),objectType=get("#object-type"),objectDescription=get("#object-description");
+const objectDistance=get("#object-distance"),objectSize=get("#object-size"),objectFacts=get("#object-facts");
+const searchInput=get<HTMLInputElement>("#atlas-search"),searchResults=get("#search-results"),statusText=get("#system-status"),fpsText=get("#fps-value");
+const qualitySelect=get<HTMLSelectElement>("#quality-select"),toast=get("#toast");
 
-if (!canvas || !context) {
-  throw new Error("AtlasSpace: Canvas 2D is not available in this browser.");
-}
+const scenes={galaxy:{title:"A nossa galáxia",description:"Explore a estrutura da Via Láctea.",eyebrow:"MILKY WAY / LOCAL GROUP"},system:{title:"Sistema Solar",description:"Uma estrela. Oito planetas. Inúmeros mundos.",eyebrow:"SOLAR SYSTEM / HELIOCENTRIC VIEW"},earth:{title:"Nosso planeta",description:"Um pequeno mundo azul em meio à imensidão.",eyebrow:"EARTH / PLANETARY VIEW"},deep:{title:"Além da Via Láctea",description:"Galáxias, nebulosas e fenômenos extremos.",eyebrow:"DEEP SPACE / DEEP FIELD"}} as const;
+type Scene=keyof typeof scenes;
+let activeScene:Scene="galaxy",selected=catalog[0],zoom=1,panX=0,panY=0,width=1,height=1,dpr=1,quality:Quality="auto",dragging=false,pointerX=0,pointerY=0,frameCount=0,lastFpsUpdate=performance.now(),toastTimer=0;
+let stars:{x:number;y:number;r:number;a:number;h:number}[]=[];
 
-const ctx = context;
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const starCount = Math.min(850, Math.max(220, Math.floor((window.innerWidth * window.innerHeight) / 1900)));
+function hash(n:number):number{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);}
+function effectiveQuality():"low"|"balanced"|"high"{if(quality!=="auto")return quality;const cores=navigator.hardwareConcurrency||2;const memory=(navigator as Navigator&{deviceMemory?:number}).deviceMemory||2;return cores>=8&&memory>=8?"high":cores>=4&&memory>=4?"balanced":"low";}
+function createStars():void{const base=effectiveQuality()==="high"?1600:effectiveQuality()==="balanced"?850:380;const count=Math.min(base,Math.max(160,Math.floor(width*height/900)));stars=Array.from({length:count},(_,i)=>({x:hash(i+1),y:hash(i+4001),r:.35+hash(i+8001)*1.1,a:.25+hash(i+12001)*.7,h:hash(i+16001)}));}
+function resize():void{const rect=canvas.getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);const cap=effectiveQuality()==="high"?1.5:effectiveQuality()==="balanced"?1.1:.85;dpr=Math.min(window.devicePixelRatio||1,cap);canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);createStars();draw();}
+function clear():void{ctx.fillStyle="#050914";ctx.fillRect(0,0,width,height);}
+function drawStars():void{for(const s of stars){const x=(s.x*width*zoom+panX)%width,y=(s.y*height*zoom+panY)%height;ctx.fillStyle=s.h>.85?"rgba(170,207,255,"+s.a+")":s.h>.7?"rgba(117,196,242,"+s.a+")":"rgba(232,240,255,"+s.a+")";ctx.fillRect((x+width)%width,(y+height)%height,s.r,s.r);}}
+function glow(x:number,y:number,r:number,color:string,alpha=1):void{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace("A",String(.3*alpha)));g.addColorStop(.35,color.replace("A",String(.1*alpha)));g.addColorStop(1,color.replace("A","0"));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+function drawGalaxy():void{const cx=width*.55+panX*.35,cy=height*.53+panY*.35;glow(cx,cy,Math.min(width,height)*.55,"rgba(70,135,210,A)",.8);ctx.save();ctx.translate(cx,cy);ctx.rotate(-.28);for(let arm=0;arm<4;arm++){for(let i=0;i<300;i++){const t=i/300,angle=t*5.5+arm*Math.PI/2,radius=18+t*Math.min(width,height)*.43,scatter=(hash(i+arm*700)-.5)*24;ctx.fillStyle="rgba(190,211,239,"+(.08+hash(i+arm*1900)*.4)+")";ctx.fillRect(Math.cos(angle)*radius,Math.sin(angle)*radius*.48+scatter,1+hash(i+arm*3000)*2,1+hash(i+arm*4000)*2);}}const core=ctx.createRadialGradient(0,0,1,0,0,Math.min(width,height)*.12);core.addColorStop(0,"rgba(255,232,190,.95)");core.addColorStop(.18,"rgba(255,194,133,.38)");core.addColorStop(1,"rgba(255,170,100,0)");ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,Math.min(width,height)*.12,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle="rgba(128,185,232,.8)";ctx.font="10px Arial";ctx.fillText("VIA LÁCTEA · ILUSTRAÇÃO ESQUEMÁTICA",18,height-22);}
+function drawSystem():void{const cx=width*.48+panX*.3,cy=height*.52+panY*.3,max=Math.min(width,height)*.43;glow(cx,cy,max*.2,"rgba(255,173,76,A)",.7);const planets=[{n:"Mercúrio",r:.12,c:"#aaa49b"},{n:"Vênus",r:.2,c:"#e2bd83"},{n:"Terra",r:.29,c:"#4ca9db"},{n:"Marte",r:.38,c:"#c9795f"},{n:"Júpiter",r:.55,c:"#d8b58f"},{n:"Saturno",r:.7,c:"#d9c99b"},{n:"Urano",r:.84,c:"#86d5d9"},{n:"Netuno",r:.97,c:"#547fe1"}];ctx.strokeStyle="rgba(143,172,210,.16)";for(const p of planets){ctx.beginPath();ctx.ellipse(cx,cy,max*p.r,max*p.r*.48,0,0,Math.PI*2);ctx.stroke();}const sun=ctx.createRadialGradient(cx,cy,1,cx,cy,22);sun.addColorStop(0,"#fff4c7");sun.addColorStop(.35,"#ffbd62");sun.addColorStop(1,"rgba(255,151,62,0)");ctx.fillStyle=sun;ctx.beginPath();ctx.arc(cx,cy,22,0,Math.PI*2);ctx.fill();planets.forEach((p,i)=>{const a=i*1.72+.4,x=cx+Math.cos(a)*max*p.r,y=cy+Math.sin(a)*max*p.r*.48;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,i===4?5:2.3+i*.25,0,Math.PI*2);ctx.fill();if(i===2){ctx.fillStyle="#a8d9ed";ctx.font="10px Arial";ctx.fillText(p.n,x+9,y-7);}});ctx.fillStyle="rgba(128,185,232,.8)";ctx.font="10px Arial";ctx.fillText("ÓRBITAS ESQUEMÁTICAS · DISTÂNCIAS FORA DE ESCALA",18,height-22);}
+function drawEarth():void{const r=Math.min(width,height)*.28,cx=width*.52+panX*.25,cy=height*.51+panY*.25;glow(cx,cy,r*1.7,"rgba(43,145,231,A)",.9);const ocean=ctx.createRadialGradient(cx-r*.3,cy-r*.4,r*.08,cx,cy,r);ocean.addColorStop(0,"#4bb2d9");ocean.addColorStop(.55,"#17649b");ocean.addColorStop(1,"#061b3a");ctx.fillStyle=ocean;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();ctx.fillStyle="#438d70";[[-.28,-.12,.17,.31],[.04,-.2,.12,.2],[.27,.13,.2,.28],[-.1,.38,.12,.13],[.48,-.36,.16,.12]].forEach((v,i)=>{ctx.beginPath();ctx.ellipse(cx+v[0]*r,cy+v[1]*r,v[2]*r,v[3]*r,-.4+i*.2,0,Math.PI*2);ctx.fill();});const shade=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);shade.addColorStop(0,"rgba(255,255,255,.17)");shade.addColorStop(.55,"rgba(0,0,0,0)");shade.addColorStop(1,"rgba(0,0,0,.65)");ctx.fillStyle=shade;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();ctx.strokeStyle="rgba(120,204,255,.7)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r+2,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(128,185,232,.8)";ctx.font="10px Arial";ctx.fillText("MODELO ILUSTRATIVO · NÃO É IMAGEM DE SATÉLITE",18,height-22);}
+function drawDeep():void{drawStars();const items=[{x:.28,y:.38,r:Math.min(width,height)*.12,col:"rgba(90,135,255,A)"},{x:.68,y:.43,r:Math.min(width,height)*.16,col:"rgba(168,113,218,A)"},{x:.49,y:.7,r:Math.min(width,height)*.06,col:"rgba(220,151,113,A)"}];items.forEach(o=>{const x=o.x*width+panX*.25,y=o.y*height+panY*.25;glow(x,y,o.r*2,o.col,.8);ctx.save();ctx.translate(x,y);ctx.rotate(-.3);ctx.strokeStyle=o.col.replace("A","0.35");ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,o.r,o.r*.35,0,0,Math.PI*2);ctx.stroke();ctx.restore();});ctx.fillStyle="rgba(128,185,232,.8)";ctx.font="10px Arial";ctx.fillText("CENAS CONCEITUAIS · OBJETOS NÃO EM ESCALA",18,height-22);}
+function draw():void{clear();if(activeScene==="galaxy")drawGalaxy();else if(activeScene==="system")drawSystem();else if(activeScene==="earth")drawEarth();else drawDeep();if(activeScene!=="galaxy")drawStars();ctx.strokeStyle="rgba(126,220,255,.9)";ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(width*.55+panX*.25,height*.52+panY*.25,18,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+function setZoom(value:number):void{zoom=Math.max(.55,Math.min(5,value));zoomReadout.textContent=zoom.toFixed(2)+"×";draw();}
+function setScene(scene:Scene):void{activeScene=scene;const data=scenes[scene];sceneEyebrow.textContent=data.eyebrow;sceneTitle.textContent=data.title;sceneDescription.textContent=data.description;document.querySelectorAll<HTMLButtonElement>("[data-scene]").forEach(b=>b.classList.toggle("active",b.dataset.scene===scene));panX=0;panY=0;setZoom(1);draw();}
+function selectObject(object:AtlasObject):void{selected=object;objectName.textContent=object.name;objectType.textContent=object.subtitle;objectDescription.textContent=object.description;objectDistance.textContent=object.distance;objectSize.textContent=object.size;objectFacts.replaceChildren(...object.facts.map(f=>{const li=document.createElement("li");li.textContent=f;return li;}));document.querySelectorAll<HTMLButtonElement>("[data-object]").forEach(b=>b.classList.toggle("selected",b.dataset.object===object.id));if(object.scene!==activeScene)setScene(object.scene);draw();}
+function normalize(value:string):string{return value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");}
+function renderSearch(query:string):void{const q=normalize(query.trim());const matches=q?catalog.filter(o=>normalize(o.name+" "+o.subtitle+" "+o.aliases.join(" ")).includes(q)):catalog.slice(0,5);searchResults.replaceChildren();if(!matches.length){const p=document.createElement("p");p.className="empty-search";p.textContent="Nenhum objeto encontrado neste catálogo demonstrativo.";searchResults.append(p);searchResults.hidden=false;return;}matches.slice(0,6).forEach(o=>{const b=document.createElement("button");b.className="search-result";b.type="button";const name=document.createElement("strong"),meta=document.createElement("span");name.textContent=o.name;meta.textContent=o.subtitle;b.append(name,meta);b.addEventListener("click",()=>{searchInput.value=o.name;setScene(o.scene);selectObject(o);searchResults.hidden=true;});searchResults.append(b);});searchResults.hidden=false;}
+function showToast(message:string):void{toast.textContent=message;toast.classList.add("visible");window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>toast.classList.remove("visible"),2400);}
+function updateStatus():void{statusText.textContent="CANVAS 2D / "+effectiveQuality().toUpperCase();}
+function activateQuality(value:Quality):void{quality=value;resize();updateStatus();showToast("Perfil "+(value==="auto"?"automático":value)+" aplicado.");}
+function focusSearch():void{searchInput.focus();searchInput.select();}
+function tick(now:number):void{frameCount++;if(now-lastFpsUpdate>=1000){fpsText.textContent=String(Math.round(frameCount*1000/(now-lastFpsUpdate)));frameCount=0;lastFpsUpdate=now;}requestAnimationFrame(tick);}
 
-type Star = { x: number; y: number; radius: number; alpha: number; tint: number };
-let stars: Star[] = [];
-let zoom = 1;
-let width = 0;
-let height = 0;
-let toastTimeout = 0;
-
-function random(seed: number): number {
-  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return value - Math.floor(value);
-}
-
-function createStars(): void {
-  stars = Array.from({ length: starCount }, (_, index) => ({
-    x: random(index + 1),
-    y: random(index + 901),
-    radius: 0.35 + random(index + 1801) * 1.05,
-    alpha: 0.25 + random(index + 2701) * 0.7,
-    tint: random(index + 3601)
-  }));
-}
-
-function resize(): void {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-  width = Math.max(1, rect.width);
-  height = Math.max(1, rect.height);
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
-}
-
-function draw(): void {
-  ctx.fillStyle = "#050914";
-  ctx.fillRect(0, 0, width, height);
-
-  const centerX = width * 0.53;
-  const centerY = height * 0.52;
-  const scale = Math.min(zoom, 3.5);
-
-  for (const star of stars) {
-    const x = centerX + (star.x - 0.5) * width * scale;
-    const y = centerY + (star.y - 0.5) * height * scale;
-    if (x < -2 || x > width + 2 || y < -2 || y > height + 2) continue;
-
-    const color = star.tint > 0.88 ? "190,218,255" : star.tint > 0.72 ? "126,203,255" : "232,240,255";
-    ctx.fillStyle = `rgba(${color},${star.alpha})`;
-    ctx.beginPath();
-    ctx.arc(x, y, star.radius * Math.min(1.2, Math.sqrt(scale)), 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // A subtle illustrative galactic band, intentionally inexpensive to draw.
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.rotate(-0.34);
-  const gradient = ctx.createLinearGradient(0, -height * 0.22, 0, height * 0.22);
-  gradient.addColorStop(0, "rgba(37,100,157,0)");
-  gradient.addColorStop(0.5, "rgba(37,100,157,0.075)");
-  gradient.addColorStop(1, "rgba(37,100,157,0)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(-width, -height * 0.22, width * 2, height * 0.44);
-  ctx.restore();
-
-  const glow = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, Math.max(width, height) * 0.55);
-  glow.addColorStop(0, "rgba(21,72,116,0.10)");
-  glow.addColorStop(1, "rgba(5,9,20,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, height);
-}
-
-function updateZoom(next: number): void {
-  zoom = Math.max(0.5, Math.min(3.5, next));
-  if (zoomLabel) zoomLabel.textContent = `${zoom.toFixed(1)}×`;
-  if (statusLabel) statusLabel.textContent = `FIELD OF VIEW · ${Math.round(100 / zoom)}%`;
-  draw();
-}
-
-function showToast(message: string): void {
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add("visible");
-  window.clearTimeout(toastTimeout);
-  toastTimeout = window.setTimeout(() => toast.classList.remove("visible"), 2600);
-}
-
-function search(query: string): void {
-  const normalized = query.trim().toLocaleLowerCase("pt-BR");
-  if (!searchResult) return;
-  if (!normalized) {
-    searchResult.textContent = "Experimente buscar por Terra, Lua, Sol ou Andrômeda.";
-    return;
-  }
-  const match = Object.values(destinations).find((item) => item.keywords.some((keyword) => keyword.includes(normalized) || normalized.includes(keyword)));
-  searchResult.textContent = match ? `${match.label} — ${match.description}` : "Nenhum objeto demonstrativo encontrado. O catálogo científico será integrado nas próximas etapas.";
-}
-
-createStars();
-resize();
-window.addEventListener("resize", resize, { passive: true });
-
-document.querySelector("#zoom-in")?.addEventListener("click", () => updateZoom(zoom * 1.25));
-document.querySelector("#zoom-out")?.addEventListener("click", () => updateZoom(zoom / 1.25));
-document.querySelector("#reset-view")?.addEventListener("click", () => updateZoom(1));
-canvas.addEventListener("wheel", (event: WheelEvent) => {
-  event.preventDefault();
-  updateZoom(zoom * (event.deltaY < 0 ? 1.12 : 0.89));
-}, { passive: false });
-
-searchInput?.addEventListener("input", () => search(searchInput.value));
-searchInput?.addEventListener("keydown", (event: KeyboardEvent) => {
-  if (event.key === "Enter") search(searchInput.value);
-});
-
-document.querySelectorAll<HTMLButtonElement>(".destination").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelector(".destination.active")?.classList.remove("active");
-    button.classList.add("active");
-    const target = button.dataset.target ?? "universe";
-    showToast(`Destino selecionado: ${target}. Navegação científica será conectada nesta etapa.`);
-  });
-});
-
-document.querySelector("#about-button")?.addEventListener("click", () => {
-  showToast("AtlasSpace 0.1 — protótipo de fundação leve. Dados e imagens demonstrativos.");
-});
-
-if (!reducedMotion) {
-  // No permanent animation loop: the scene redraws only after user or viewport changes.
-  canvas.addEventListener("pointermove", () => {
-    canvas.dataset.interactive = "true";
-  }, { passive: true });
-}
-
-const renderMode = document.querySelector<HTMLElement>("#render-mode");
-if (renderMode) renderMode.textContent = "CANVAS 2D · ON-DEMAND";
+createStars();resize();selectObject(catalog[0]);updateStatus();
+window.addEventListener("resize",resize,{passive:true});
+document.querySelectorAll<HTMLButtonElement>("[data-scene]").forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene as Scene)));
+document.querySelectorAll<HTMLButtonElement>("[data-object]").forEach(b=>b.addEventListener("click",()=>{const o=catalog.find(x=>x.id===b.dataset.object);if(o){setScene(o.scene);selectObject(o);}}));
+get("#zoom-in").addEventListener("click",()=>setZoom(zoom*1.25));get("#zoom-out").addEventListener("click",()=>setZoom(zoom/1.25));get("#reset-view").addEventListener("click",()=>{panX=0;panY=0;setZoom(1);});
+canvas.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.12:.89));},{passive:false});
+canvas.addEventListener("pointerdown",e=>{dragging=true;pointerX=e.clientX;pointerY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointermove",e=>{if(!dragging)return;panX+=e.clientX-pointerX;panY+=e.clientY-pointerY;pointerX=e.clientX;pointerY=e.clientY;draw();});
+canvas.addEventListener("pointerup",()=>{dragging=false;});canvas.addEventListener("pointercancel",()=>{dragging=false;});
+canvas.addEventListener("dblclick",()=>setZoom(zoom*1.5));
+searchInput.addEventListener("input",()=>renderSearch(searchInput.value));searchInput.addEventListener("focus",()=>renderSearch(searchInput.value));
+document.addEventListener("click",e=>{if(!(e.target instanceof Node)||!e.target.parentElement?.closest(".search-wrap"))searchResults.hidden=true;});
+qualitySelect.addEventListener("change",()=>activateQuality(qualitySelect.value as Quality));
+get("#about-button").addEventListener("click",()=>get("#about-dialog").classList.add("open"));get("#close-dialog").addEventListener("click",()=>get("#about-dialog").classList.remove("open"));
+get("#about-dialog").addEventListener("click",e=>{if(e.target===get("#about-dialog"))get("#about-dialog").classList.remove("open");});
+get("#search-shortcut").addEventListener("click",focusSearch);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){get("#about-dialog").classList.remove("open");searchResults.hidden=true;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();focusSearch();}if(e.key==="+"||e.key==="=")setZoom(zoom*1.2);if(e.key==="-")setZoom(zoom/1.2);if(e.key==="0")get("#reset-view").click();});
+renderSearch("");requestAnimationFrame(tick);
