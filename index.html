@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050914" />
+    <meta name="description" content="AtlasSpace — explore Earth, the Solar System and the universe." />
+    <title>AtlasSpace — Explore beyond limits</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="AtlasSpace início">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>ATLAS<span class="brand-light">SPACE</span></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> EXPLORATION SYSTEM <span class="topbar-divider">/</span> PREVIEW 0.1</div>
+        <button class="icon-button" id="about-button" type="button" aria-label="Sobre o AtlasSpace">i</button>
+      </header>
+
+      <main class="workspace">
+        <section class="scene" aria-label="Mapa astronômico interativo">
+          <canvas id="starfield" aria-label="Campo estelar. Use a roda do mouse para aproximar ou afastar."></canvas>
+          <div class="scene-vignette"></div>
+          <div class="scene-heading">
+            <span class="eyebrow">DEEP SPACE / LOCAL VIEW</span>
+            <h1>Beyond the<br /><em>known.</em></h1>
+            <p>Uma nova perspectiva do universo.</p>
+          </div>
+          <div class="scene-coordinates" id="scene-status">FIELD OF VIEW · 100%</div>
+          <div class="scene-controls">
+            <button class="scene-control" id="zoom-out" type="button" aria-label="Afastar">−</button>
+            <span id="zoom-value">1.0×</span>
+            <button class="scene-control" id="zoom-in" type="button" aria-label="Aproximar">+</button>
+            <span class="control-separator"></span>
+            <button class="scene-control reset-control" id="reset-view" type="button">REDEFINIR</button>
+          </div>
+          <div class="scene-caption"><span class="caption-line"></span> VISUALIZAÇÃO ILUSTRATIVA · CATÁLOGO DEMONSTRATIVO</div>
+        </section>
+
+        <aside class="side-panel">
+          <div class="panel-top">
+            <span class="eyebrow">YOUR JOURNEY STARTS HERE</span>
+            <h2>Explore the<br /><em>universe.</em></h2>
+            <p>Descubra lugares, objetos e fenômenos em diferentes escalas cósmicas.</p>
+          </div>
+
+          <label class="search-label" for="object-search">BUSCAR NO ATLAS</label>
+          <div class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="object-search" type="search" placeholder="Estrela, planeta, galáxia..." autocomplete="off" />
+            <kbd>↵</kbd>
+          </div>
+          <div class="search-result" id="search-result" aria-live="polite">Experimente buscar por Terra, Lua, Sol ou Andrômeda.</div>
+
+          <div class="section-rule"></div>
+          <div class="section-heading"><span>DESTINOS EM DESTAQUE</span><span class="muted">01 — 04</span></div>
+          <div class="destination-list">
+            <button class="destination active" data-target="Milky Way" type="button">
+              <span class="destination-index">01</span><span class="destination-copy"><strong>Via Láctea</strong><small>GALÁXIA · NOSSO LAR</small></span><span class="destination-arrow">↗</span>
+            </button>
+            <button class="destination" data-target="Solar System" type="button">
+              <span class="destination-index">02</span><span class="destination-copy"><strong>Sistema Solar</strong><small>ESTRELA E PLANETAS</small></span><span class="destination-arrow">↗</span>
+            </button>
+            <button class="destination" data-target="Earth" type="button">
+              <span class="destination-index">03</span><span class="destination-copy"><strong>Terra</strong><small>PLANETA · NOSSA CASA</small></span><span class="destination-arrow">↗</span>
+            </button>
+            <button class="destination" data-target="Andromeda" type="button">
+              <span class="destination-index">04</span><span class="destination-copy"><strong>Andrômeda</strong><small>GALÁXIA · M31</small></span><span class="destination-arrow">↗</span>
+            </button>
+          </div>
+
+          <div class="panel-footer">
+            <span class="footer-status"><span class="live-dot"></span> MOTOR LEVE ATIVO</span>
+            <span id="render-mode">CANVAS 2D</span>
+          </div>
+        </aside>
+      </main>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
