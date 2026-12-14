@@ -1,13 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
-:root{font-family:"DM Sans",Arial,sans-serif;color:#edf4ff;background:#050914;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400;--muted:#7e8da6;--line:rgba(155,181,218,.13);--cyan:#72d6f5}
+:root{font-family:Arial,"Segoe UI",sans-serif;color:#edf4ff;background:#050914;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400;--muted:#7e8da6;--line:rgba(155,181,218,.13);--cyan:#72d6f5}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px;min-height:100vh;background:#050914}
 button,input{font:inherit}
 button{color:inherit}
 #app{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 30% 15%,rgba(20,49,83,.22),transparent 42%),#050914}
 .topbar{height:68px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4.2%;border-bottom:1px solid var(--line);position:relative;z-index:2;background:rgba(5,9,20,.88)}
-.brand{display:flex;align-items:center;gap:11px;color:#f3f7ff;text-decoration:none;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;letter-spacing:2.2px}
+.brand{display:flex;align-items:center;gap:11px;color:#f3f7ff;text-decoration:none;font-family:Arial,"Segoe UI",sans-serif;font-size:14px;font-weight:800;letter-spacing:2.2px}
 .brand-mark{width:27px;height:27px;display:grid;place-items:center;border:1px solid rgba(114,214,245,.6);border-radius:50%;color:var(--cyan);font-size:14px}
 .brand-light{font-weight:400;color:#8b9bb3}
 .topbar-center,.eyebrow,.scene-coordinates,.scene-caption,.search-label,.section-heading,.panel-footer{font-size:9px;letter-spacing:1.7px;font-weight:700;color:#8494ad}
@@ -20,7 +18,7 @@ button{color:inherit}
 #starfield{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,20,.2),transparent 60%),linear-gradient(0deg,rgba(5,9,20,.48),transparent 35%)}
 .scene-heading{position:absolute;top:13%;left:9%;pointer-events:none}
-.scene-heading h1,.panel-top h2{font-family:Manrope,Arial,sans-serif;font-weight:500;letter-spacing:-2.7px;line-height:.98}
+.scene-heading h1,.panel-top h2{font-family:Arial,"Segoe UI",sans-serif;font-weight:500;letter-spacing:-2.7px;line-height:.98}
 .scene-heading h1{font-size:clamp(42px,6vw,78px);margin:20px 0 13px}
 .scene-heading h1 em,.panel-top h2 em{font-style:normal;color:#7ccfea}
 .scene-heading p,.panel-top p{font-size:13px;color:#91a0b7;line-height:1.7}
