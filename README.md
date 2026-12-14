@@ -33,6 +33,12 @@ The current scenes are **schematic illustrations**, not real satellite imagery, 
 
 The project starts with native browser APIs and Canvas 2D to keep startup costs low. More expensive renderers, image datasets and astronomical catalogs will only be introduced behind measured performance budgets and progressive loading.
 
+## Engineering documentation
+
+- [Architecture](docs/architecture.md)
+- [Performance budgets](docs/performance-budget.md)
+- [Scientific data policy](docs/scientific-data-policy.md)
+
 ## Roadmap
 
 1. Validate this foundation with automated builds and browser performance tests.
